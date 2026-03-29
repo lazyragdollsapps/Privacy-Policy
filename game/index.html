@@ -320,6 +320,96 @@
     footer a:hover { color: var(--cyan); }
     footer .footer-inner { max-width: 960px; margin: 0 auto; }
 
+    /* ── Scoring section ───────────────────────────────────────────────── */
+    .formula-box {
+      background: rgba(0,188,212,0.07);
+      border: 1px solid rgba(0,188,212,0.3);
+      border-radius: 12px;
+      padding: 20px 24px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.95em;
+      color: var(--cyan-glow);
+      text-align: center;
+      margin-bottom: 48px;
+      line-height: 2;
+    }
+    .formula-box .op { color: var(--subtext); }
+    .formula-box .hi { color: #fff; font-weight: 700; }
+
+    .scoring-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    .score-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .score-card-head {
+      background: rgba(0,188,212,0.1);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      font-size: 0.8em;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .score-table {
+      width: 100%; border-collapse: collapse;
+      font-size: 0.88em;
+    }
+    .score-table tr:not(:last-child) td { border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .score-table td { padding: 9px 18px; color: var(--text); }
+    .score-table td:last-child { text-align: right; color: var(--cyan-glow); font-weight: 600; font-family: "Courier New", monospace; }
+    .score-table .highlight td { background: rgba(0,229,255,0.06); }
+
+    .combo-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+      margin: 8px 0 4px;
+    }
+    .combo-pip {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      min-width: 52px;
+    }
+    .combo-pip .pip-num {
+      font-size: 1.3em; font-weight: 900;
+      background: linear-gradient(135deg, #fff 20%, var(--cyan-glow) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .combo-pip .pip-label { font-size: 0.72em; color: var(--subtext); }
+    .combo-pip .pip-mult  { font-size: 0.82em; color: var(--cyan); font-family: monospace; font-weight: 700; }
+    .pip-bar {
+      width: 44px; border-radius: 4px;
+      background: linear-gradient(180deg, var(--cyan-glow), #0097a7);
+    }
+
+    .example-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 28px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .example-box h4 { font-size: 0.8em; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); margin-bottom: 16px; }
+    .example-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.92em;
+    }
+    .example-row:last-child { border-bottom: none; }
+    .example-row .label { color: var(--subtext); }
+    .example-row .value { font-family: monospace; color: var(--cyan-glow); font-weight: 700; }
+    .example-row.total .label { color: var(--text); font-weight: 700; }
+    .example-row.total .value { font-size: 1.3em; color: #fff; }
+    .example-sep { border-top: 1px solid rgba(0,188,212,0.25); margin: 8px 0; }
+
     /* ── Responsive ─────────────────────────────────────────────────────── */
     @media (max-width: 600px) {
       .vfx-grid { grid-template-columns: 1fr; }
@@ -344,6 +434,7 @@
       <a href="#features">Features</a>
       <a href="#how-to-play">How to Play</a>
       <a href="#vfx">VFX</a>
+      <a href="#scoring">Scoring</a>
       <a href="#download">Download</a>
     </div>
   </div>
@@ -550,6 +641,143 @@
         </div><span>Ocean</span>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ── Scoring ────────────────────────────────────────────────────────────── -->
+<section id="scoring" style="background:linear-gradient(180deg,transparent,rgba(0,188,212,0.03),transparent);">
+  <div class="wrap">
+    <p class="section-label">Under the hood</p>
+    <h2 class="section-title">How scoring works</h2>
+    <p class="section-sub">Every placement earns points. Clear lines to multiply them. Keep your combo alive to score big.</p>
+
+    <!-- Master formula -->
+    <div class="formula-box">
+      <span class="hi">Score</span>
+      <span class="op"> = </span>
+      <span>(cells placed <span class="op">&times;</span> 10)</span>
+      <span class="op"> + </span>
+      <span>floor(clearBonus <span class="op">&times;</span> comboMultiplier <span class="op">&times;</span> levelMultiplier)</span>
+    </div>
+
+    <!-- Tables row -->
+    <div class="scoring-grid">
+
+      <!-- Placement points -->
+      <div class="score-card">
+        <div class="score-card-head">Placement points &mdash; 10 &times; cells</div>
+        <table class="score-table">
+          <tr><td>Dot (1 cell)</td><td>10 pts</td></tr>
+          <tr><td>2-cell shapes</td><td>20 pts</td></tr>
+          <tr><td>3-cell shapes</td><td>30 pts</td></tr>
+          <tr><td>4-cell shapes (L, T, S, line)</td><td>40 pts</td></tr>
+          <tr><td>5-cell shapes (line, plus)</td><td>50 pts</td></tr>
+          <tr class="highlight"><td>3&times;3 square (9 cells)</td><td>90 pts</td></tr>
+        </table>
+      </div>
+
+      <!-- Clear bonus -->
+      <div class="score-card">
+        <div class="score-card-head">Clear bonus (base, before multipliers)</div>
+        <table class="score-table">
+          <tr><td>1 line cleared</td><td>100</td></tr>
+          <tr><td>2 lines cleared</td><td>300</td></tr>
+          <tr><td>3 lines cleared</td><td>600</td></tr>
+          <tr><td>4 lines cleared</td><td>1,000</td></tr>
+          <tr><td>5 lines cleared</td><td>1,500</td></tr>
+          <tr class="highlight"><td>6+ lines cleared</td><td>lines &times; 400</td></tr>
+        </table>
+      </div>
+
+      <!-- Level multiplier -->
+      <div class="score-card">
+        <div class="score-card-head">Level multiplier &mdash; 1.0 + (level &minus; 1) &times; 0.1</div>
+        <table class="score-table">
+          <tr><td>Level 1</td><td>1.0&times;</td></tr>
+          <tr><td>Level 2</td><td>1.1&times;</td></tr>
+          <tr><td>Level 5</td><td>1.4&times;</td></tr>
+          <tr><td>Level 10</td><td>1.9&times;</td></tr>
+          <tr class="highlight"><td>Level 20</td><td>2.9&times;</td></tr>
+        </table>
+        <div style="padding:10px 18px;font-size:0.8em;color:var(--subtext);border-top:1px solid rgba(255,255,255,0.05)">
+          Max level: 99 &nbsp;&middot;&nbsp; Scores grow throughout a long game
+        </div>
+      </div>
+
+      <!-- Level progression -->
+      <div class="score-card">
+        <div class="score-card-head">Lines to reach next level</div>
+        <table class="score-table">
+          <tr><td>Easy</td><td>15 lines</td></tr>
+          <tr><td>Normal</td><td>10 lines</td></tr>
+          <tr><td>Hard</td><td>7 lines</td></tr>
+          <tr class="highlight"><td>Insane</td><td>5 lines</td></tr>
+        </table>
+        <div style="padding:10px 18px;font-size:0.8em;color:var(--subtext);border-top:1px solid rgba(255,255,255,0.05)">
+          Harder difficulties level up faster, raising the level multiplier sooner
+        </div>
+      </div>
+
+    </div><!-- /scoring-grid -->
+
+    <!-- Combo visualiser -->
+    <div class="score-card" style="margin-bottom:40px;">
+      <div class="score-card-head">Combo multiplier &mdash; 1.0 + (combo &minus; 1) &times; 0.5 &nbsp;&middot;&nbsp; resets when a placement clears no lines</div>
+      <div style="padding:24px 16px;">
+        <div class="combo-bar">
+          <div class="combo-pip">
+            <div class="pip-num">1</div>
+            <div class="pip-bar" style="height:20px;opacity:0.5;"></div>
+            <div class="pip-mult">1.0&times;</div>
+            <div class="pip-label">Combo 1</div>
+          </div>
+          <div class="combo-pip">
+            <div class="pip-num">2</div>
+            <div class="pip-bar" style="height:34px;opacity:0.6;"></div>
+            <div class="pip-mult">1.5&times;</div>
+            <div class="pip-label">Combo 2</div>
+          </div>
+          <div class="combo-pip">
+            <div class="pip-num">3</div>
+            <div class="pip-bar" style="height:48px;opacity:0.7;"></div>
+            <div class="pip-mult">2.0&times;</div>
+            <div class="pip-label">Combo 3</div>
+          </div>
+          <div class="combo-pip">
+            <div class="pip-num">4</div>
+            <div class="pip-bar" style="height:62px;opacity:0.8;"></div>
+            <div class="pip-mult">2.5&times;</div>
+            <div class="pip-label">Combo 4</div>
+          </div>
+          <div class="combo-pip">
+            <div class="pip-num">5</div>
+            <div class="pip-bar" style="height:76px;opacity:0.9;"></div>
+            <div class="pip-mult">3.0&times;</div>
+            <div class="pip-label">Combo 5</div>
+          </div>
+          <div class="combo-pip">
+            <div class="pip-num">6</div>
+            <div class="pip-bar" style="height:90px;opacity:1;box-shadow:0 0 12px var(--cyan);"></div>
+            <div class="pip-mult">3.5&times;</div>
+            <div class="pip-label">Combo 6</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Worked example -->
+    <div class="example-box">
+      <h4>Worked example</h4>
+      <div class="example-row"><span class="label">Shape placed</span><span class="value">T-shape (4 cells) &rarr; +40 pts</span></div>
+      <div class="example-row"><span class="label">Lines cleared</span><span class="value">3 (2 rows + 1 column)</span></div>
+      <div class="example-row"><span class="label">Base clear bonus</span><span class="value">600</span></div>
+      <div class="example-row"><span class="label">Combo (3rd consecutive clear)</span><span class="value">&times; 2.0</span></div>
+      <div class="example-row"><span class="label">Level multiplier (Level 5)</span><span class="value">&times; 1.4</span></div>
+      <div class="example-sep"></div>
+      <div class="example-row"><span class="label">Clear bonus after multipliers</span><span class="value">floor(600 &times; 2.0 &times; 1.4) = 1,680</span></div>
+      <div class="example-row total"><span class="label">Total this placement</span><span class="value">40 + 1,680 = 1,720 pts</span></div>
+    </div>
+
   </div>
 </section>
 
